@@ -1,0 +1,92 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MindRush · Ментальний рахунок</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20213b,transparent 65%),#0b0e17;color:#f6f7ff;font:16px system-ui,sans-serif;min-height:100vh}main{max-width:540px;margin:auto;padding:22px 14px}header,.row,label{display:flex;align-items:center;justify-content:space-between;gap:8px}header{margin-bottom:18px;font-size:22px;letter-spacing:-1px}i{display:inline-grid;place-items:center;width:38px;height:38px;background:#bcff73;color:#172015;border-radius:12px;font:900 26px system-ui;margin-right:8px}em{color:#bcff73;font-style:normal}button,input{font:inherit;border:none;border-radius:14px;color:inherit;background:#262c41;padding:13px;font-weight:700;min-width:0}button{cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.14)}button:active{transform:scale(.97)}button:focus-visible,input:focus{outline:2px solid #bcff73}#audio{font-size:14px;padding:10px 14px}.row>div{flex:1;background:#181c2c;padding:12px 2px;border:1px solid #2b3145;border-radius:16px}small,p,footer{color:#a8afc6;font-size:13px;line-height:1.5;font-weight:400}strong{display:block;font-size:24px;color:#bcff73}main>.row>div:nth-child(2) strong{color:#ffc16f}.row>div:nth-child(3) strong{color:#beabff}section,form,.row,footer{text-align:center}section,form{margin-top:14px;background:#161a29;border:1px solid #2b3145;border-radius:24px;padding:clamp(16px,4vw,26px)}h1,h2{margin:6px 0;font-size:clamp(22px,5vw,28px);letter-spacing:-.8px}p{margin:6px 0 16px}.tiles{display:flex;justify-content:center;gap:7px;margin:6px 0 18px}.tiles b{display:grid;place-items:center;width:54px;height:58px;background:#bcff73;color:#14220e;border-radius:15px;font-size:28px;transform:rotate(-10deg)}.tiles b+b{background:#b79aff;transform:translateY(-5px);color:#241541}.tiles b:last-child{background:#ff9882;transform:rotate(10deg);color:#491f17}label{text-align:left;padding:11px 0;border-top:1px solid #2b3145;font-size:15px;font-weight:600}label small{display:block;font-size:12px;margin-top:3px}input{width:31%;text-align:center;background:#0e1220;border:1px solid #39405a;font-size:18px;padding:11px 4px}.go{background:#bcff73;color:#132209;font-size:17px;padding:16px;width:100%}footer{margin:14px 0}footer,p{font-size:14px}#error,#warning{color:#ff998c}#error:empty,#warning:empty{display:none}#digit{height:260px;display:grid;place-items:center;font-weight:850;font-size:clamp(58px,16vw,94px);font-variant-numeric:tabular-nums}progress{width:100%;accent-color:#bcff73;height:9px;margin-top:16px}#ans{width:100%;font-size:36px;margin:10px 0;height:72px}#keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}#keys button{font-size:21px;padding:11px}#keys button:nth-child(10){font-size:14px;color:#bdc6de}#expr{overflow-wrap:anywhere;line-height:1.8;background:#0e1220;padding:16px;border-radius:14px;margin:15px 0}details{margin-bottom:18px;line-height:1.7}summary{cursor:pointer;color:#beabff}#steps{white-space:pre-line}#back{width:100%;margin-top:10px}#mine{overflow-wrap:anywhere}#result .row>div{min-width:0}#result strong{font-size:clamp(18px,5vw,24px)}[hidden]{display:none!important}
+</style>
+<main><noscript>Для гри завантаж файл і відкрий його в браузері з увімкненим JavaScript.</noscript>
+<header><b><i>±</i>Mind<em>Rush</em></b><button id="audio">Звук увімк.</button></header>
+<div class="row"><div><strong id="wins">0</strong><small>Правильних</small></div><div><strong id="run">0</strong><small>Серія</small></div><div><strong id="best">0</strong><small>Рекорд серії</small></div></div>
+<section id="setup" autocomplete="off">
+<div class="tiles" aria-hidden="true"><b>+7</b><b>−3</b><b>+5</b></div>
+<h1>Ментальний рахунок</h1><p>Додавай і віднімай в умі. Наприкінці введи суму.</p>
+<label><span>Від числа<small>Мінімум 1</small></span><input id="low" inputmode="numeric" value="1"></label>
+<label><span>До числа<small>Максимум 9 999</small></span><input id="high" inputmode="numeric" value="9"></label>
+<label><span>Кількість чисел<small>Від 2 до 200</small></span><input id="count" inputmode="numeric" value="5"></label>
+<label><span>Час на одне число<small>Від 0,1 до 30 секунд</small></span><input id="speed" inputmode="decimal" value="0,7"></label>
+<p id="error" role="alert"></p><p id="duration"></p><button type="button" class="go" id="startGame">▶ &nbsp; Почати гру</button></section>
+<section hidden id="play"><div class="row"><span id="counter"></span><button id="stop">Зупинити</button></div><progress id="bar" value="0" max="5"></progress><div id="digit"></div><p id="hint"></p></section>
+<section hidden id="answer" autocomplete="off"><h2>Який результат?</h2><input id="ans" inputmode="none" aria-label="Сума" placeholder="?" maxlength="7"><p id="warning" role="alert"></p><div id="keys"></div><button type="button" class="go" id="check">Перевірити</button></section>
+<section id="result" hidden><h2 id="title"></h2><p id="msg"></p><div class="row"><div><small>Твоя відповідь</small><strong id="mine"></strong></div><div><small>Правильна сума</small><strong id="total"></strong></div></div><div id="expr"></div><details id="more"><summary>Покрокове розв’язання</summary><div id="steps"></div></details><button class="go" id="again">Наступний раунд</button><button id="back">Налаштування</button></section>
+<footer id="stats">Проміжні суми завжди невід’ємні</footer></main>
+<script>
+(function(){
+const $=id=>document.getElementById(id),fields=['low','high','count','speed'];
+let timer,seq,sum,ms,ctx,sound=true,wins=0,run=0,best=0,tries=0;
+try{best=+localStorage.mindrush_best||0;let saved=JSON.parse(localStorage.mrFields);if(Array.isArray(saved)&&saved.length===4)fields.forEach((f,i)=>$(f).value=saved[i])}catch{}
+$('best').textContent=best;
+function showPanel(id){for(let f of ['setup','play','answer','result'])$(f).hidden=f!==id}
+function tone(freq){if(!sound)return;try{if(!ctx)ctx=new AudioContext();if(ctx.state==='suspended')ctx.resume();let o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=freq;o.connect(g).connect(ctx.destination);g.gain.value=.045;g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.09);o.start();o.stop(ctx.currentTime+.1)}catch{}}
+$('audio').onclick=()=>{sound=!sound;$('audio').textContent=sound?'Звук увімк.':'Звук вимк.';tone(600)};
+function validate(){
+const raw=fields.map(f=>$(f).value.trim()),[a,b,n,t]=raw.map(x=>Number(x.replace(',','.')));
+let err='';
+if(!raw.slice(0,3).every(x=>/^\d+$/.test(x)))err='Межі та кількість мають бути цілими числами.';
+else if(a<1||b<a||b>9999)err='Вкажи межі від 1 до 9 999. Перша має бути меншою або дорівнювати другій.';
+else if(n<2||n>200)err='Введи від 2 до 200 чисел.';
+else if(!/^\d*([.,]\d{1,3})?$/.test(raw[3])||!(t>=.1&&t<=30))err='Введи від 0,1 до 30 секунд, до трьох знаків після коми.';
+$('error').textContent=err;$('duration').textContent=err?'':'Показ чисел триватиме '+(n*t).toLocaleString('uk-UA')+' с';
+return err?null:[a,b,n,Math.round(t*1000)]
+}
+$('setup').oninput=validate;validate();
+function start(){
+const config=validate();if(!config)return;
+try{localStorage.mrFields=JSON.stringify(fields.map(f=>$(f).value))}catch{}
+const [a,b,n,time]=config;ms=time;seq=[];sum=0;
+let plus=false,minus=false;
+for(let i=0;i<n;i++){
+let sub=sum>=a&&Math.random()<.5;
+if(n>=3&&i===n-2&&!plus)sub=false;
+if(n>=3&&i===n-1&&!minus)sub=true;
+let x=a+Math.floor(Math.random()*((sub?Math.min(b,sum):b)-a+1));
+if(sub){x=-x;minus=true}else if(i)plus=true;
+seq.push(x);sum+=x
+}
+showPanel('play');$('bar').max=n;$('bar').value=0;$('counter').textContent='Приготуйся';$('hint').textContent='Рахуй в умі';
+let k=3;function prepare(){if(!k)return next(0);paint(k--,'#bcabff');tone(430);timer=setTimeout(prepare,600)}prepare()
+}
+function paint(value,color){let d=$('digit');d.textContent=value;d.style.color=color;if(d.animate)d.animate([{opacity:.35,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],{duration:Math.min(85,ms/3)})}
+function term(x){return (x<0?'−':'+')+Math.abs(x)}
+function next(i){
+if(i===seq.length){showPanel('answer');$('ans').value='';$('warning').textContent='';$('ans').focus();tone(850);return}
+let x=seq[i];$('counter').textContent='Число '+(i+1)+' з '+seq.length;$('bar').value=i+1;$('hint').textContent='';
+paint(i?term(x):x,i?x<0?'#ff998c':'#bcff73':'white');tone(x<0?450:620);timer=setTimeout(()=>next(i+1),ms)
+}
+$('startGame').onclick=start;
+$('stop').onclick=()=>{clearTimeout(timer);showPanel('setup')};
+$('again').onclick=start;$('back').onclick=()=>showPanel('setup');
+const ans=$('ans');
+ans.oninput=()=>{$('warning').textContent=''};
+for(let key of ['1','2','3','4','5','6','7','8','9','Очистити','0','⌫']){
+let b=document.createElement('button');b.type='button';b.textContent=key;
+b.onclick=()=>{let l=ans.selectionStart,r=ans.selectionEnd;if(key==='Очистити')ans.value='';else if(key==='⌫')ans.setRangeText('',l===r?Math.max(0,l-1):l,r,'end');else if(ans.value.length-(r-l)<7)ans.setRangeText(key,l,r,'end');ans.focus();ans.oninput()};
+$('keys').append(b)
+}
+$('check').onclick=()=>{
+if($('answer').hidden)return;
+if(!/^\d{1,7}$/.test(ans.value)){$('warning').textContent='Введи ціле невід’ємне число.';ans.focus();return}
+let ok=Number(ans.value)===sum;tries++;run=ok?run+1:0;if(ok)wins++;best=Math.max(run,best);
+try{localStorage.mindrush_best=best}catch{}
+$('best').textContent=best;$('wins').textContent=wins;$('run').textContent=run;$('stats').textContent='Раундів зіграно — '+tries+' · Точність — '+Math.round(100*wins/tries)+'%';
+showPanel('result');tone(ok?900:220);$('title').textContent=ok?'Правильно!':'Помилка';$('title').style.color=$('mine').style.color=ok?'#bcff73':'#ff998c';
+$('msg').textContent=ok?'Правильних поспіль — '+run:'Різниця — '+Math.abs(sum-Number(ans.value));$('mine').textContent=ans.value;$('total').textContent=sum;
+$('expr').textContent=[seq[0],...seq.slice(1).map(term)].join(' ')+' = '+sum;
+let s=seq[0];$('steps').textContent=seq.slice(1).map(x=>s+' '+term(x)+' = '+(s+=x)).join('\n');$('more').open=false;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter' && !e.isComposing){
+ if(e.repeat){e.preventDefault();return}
+ if(e.target.tagName==='INPUT'){
+ e.preventDefault();
+ if(e.target===ans)$('check').click();
+ else if(fields.includes(e.target.id))$('startGame').click();
+ }
+}if(e.key==='Escape'&&!$('play').hidden)$('stop').click()});
+})();</script></html>
